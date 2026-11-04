@@ -4030,7 +4030,7 @@ function mpApplyPause() {
 function mpTick(now) {
   if (MP.view !== 'game') return;
   if (now - MP.lastVsAt > 1000) { MP.lastVsAt = now; updateVsUI(); }      // 상대가 오래 끊겼는지 확인
-  if ((G.phase === 'play' || G.phase === 'question') && now - MP.lastSyncAt > 1000) mpSync(false);
+  if ((G.phase === 'play' || G.phase === 'question') && now - MP.lastSyncAt > 2000) mpSync(false);   // 2초마다 (정답·게임 끝은 바로 보내요)
 }
 
 /* ---------- 내 점수 보내기 ---------- */
@@ -4050,8 +4050,17 @@ function mpSync(force, extra) {
   const data = Object.assign(mpStats(), extra || {});
   const key = JSON.stringify(data);
   if (!force && key === MP.lastSyncKey) return;
+  // 바뀐 칸만 보내요 (Firebase 다운로드 사용량 줄이기). 새로 들어왔거나 다시 연결되면(lastSyncKey가 빈 값) 전부 보내요.
+  const full = !MP.lastSyncKey || !MP.lastSentVals;
+  const vals = {};
+  const out = {};
+  for (const k of Object.keys(data)) {
+    vals[k] = JSON.stringify(data[k]);
+    if (full || vals[k] !== MP.lastSentVals[k]) out[k] = data[k];
+  }
   MP.lastSyncKey = key;
-  MP.myRef.update(data).catch(() => { /* 방이 닫혔거나 내보내진 경우: 목록 감시가 처리해요 */ });
+  MP.lastSentVals = vals;
+  MP.myRef.update(Object.keys(out).length ? out : data).catch(() => { /* 방이 닫혔거나 내보내진 경우: 목록 감시가 처리해요 */ });
   updateRankUI();
 }
 function mpPushMistake(n) {
