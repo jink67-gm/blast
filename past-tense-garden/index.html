@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cdeec0">
+<title>과거형 블록 정원</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="hill h1"></span><span class="hill h2"></span></div>
+
+<!-- ============ 시작 화면 ============ -->
+<section id="screen-start" class="screen active" aria-labelledby="title-start">
+  <div class="card start-card">
+    <h1 id="title-start" class="logo"><span class="logo-sprout" aria-hidden="true"></span>과거형 <b>블록 정원</b></h1>
+    <p class="lead">블록 3개를 심으면 영어 과거형 문제가 하나 피어나요.</p>
+
+    <fieldset class="choice-group">
+      <legend>문제 수</legend>
+      <label><input type="radio" name="count" value="10" checked><span>10문제</span></label>
+      <label><input type="radio" name="count" value="20"><span>20문제</span></label>
+      <label><input type="radio" name="count" value="50"><span>50문제</span></label>
+    </fieldset>
+
+    <fieldset class="choice-group">
+      <legend>문제 유형</legend>
+      <label><input type="radio" name="qtype" value="mixed" checked><span>섞어서</span></label>
+      <label><input type="radio" name="qtype" value="write"><span>쓰기</span></label>
+      <label><input type="radio" name="qtype" value="choice"><span>고르기</span></label>
+    </fieldset>
+
+    <button id="btn-start" class="btn btn-primary btn-big" type="button">시작하기</button>
+
+    <details class="howto">
+      <summary>놀이 방법</summary>
+      <ul>
+        <li>아래 블록을 고르고 보드의 칸을 누르면 블록의 첫 칸(맨 위 줄의 가장 왼쪽 칸)이 그 칸에 놓여요.</li>
+        <li>가로줄이나 세로줄을 꽉 채우면 꽃이 피며 사라져요. 줄 하나에 10점, 두 줄 이상 동시에 지우면 10점을 더 받아요.</li>
+        <li>블록 3개를 모두 놓으면 영어 문제가 나와요.</li>
+        <li>첫 시도에 3문제 연속으로 맞히거나 퍼즐을 60초 할 때마다 별 ⭐ 1개를 받아요.</li>
+        <li>별로 <b>블록 회전(⭐2)</b>이나 <b>폭탄(⭐5)</b>을 쓸 수 있어요. 시간 제한은 없어요.</li>
+        <li>키보드: <kbd>1</kbd>·<kbd>2</kbd>·<kbd>3</kbd>으로 블록을 고르고, 방향키로 칸을 옮긴 뒤 <kbd>Enter</kbd>나 <kbd>Space</kbd>로 놓아요. <kbd>Esc</kbd>는 취소예요.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 퍼즐 화면 ============ -->
+<section id="screen-play" class="screen" aria-label="퍼즐 정원">
+  <header class="hud" aria-label="진행 상황">
+    <div class="hud-item"><span class="hud-label">남은 블록</span><b id="hud-left">3개</b></div>
+    <div class="hud-item"><span class="hud-label">영어</span><b id="hud-quiz">0/10</b></div>
+    <div class="hud-item"><span class="hud-label">점수</span><b id="hud-score">0</b></div>
+    <div class="hud-item star"><span class="hud-label">보유 별</span><b id="hud-stars">⭐ 0</b></div>
+  </header>
+
+  <div class="play-main" id="play-main">
+    <div class="board-col">
+      <div class="board-frame">
+        <div id="board" class="board" role="grid" tabindex="0" aria-label="8×8 정원 보드. 방향키로 칸 이동, Enter나 Space로 놓기"></div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+      </div>
+      <div class="reward-bar" aria-hidden="true"><span class="reward-label">🌱 플레이 보상</span><span class="reward-track"><span id="reward-fill" class="reward-fill"></span></span></div>
+    </div>
+
+    <div class="side-col">
+      <p id="status" class="status" role="status" aria-live="polite">블록을 고르고 보드의 칸을 눌러 심어 보세요.</p>
+
+      <div id="hand" class="hand" role="group" aria-label="남은 블록 (숫자 1, 2, 3으로 고르기)"></div>
+
+      <div class="skills" role="group" aria-label="별 스킬">
+        <button id="btn-rotate" class="btn btn-skill" type="button">블록 회전 ⭐ 2개</button>
+        <button id="btn-bomb" class="btn btn-skill" type="button">폭탄 사용 ⭐ 5개</button>
+        <button id="btn-detonate" class="btn btn-danger hidden" type="button">💥 터뜨리기</button>
+        <button id="btn-cancel" class="btn btn-ghost hidden" type="button">취소</button>
+      </div>
+
+      <div id="stuck-panel" class="stuck hidden" role="alert">
+        <p class="stuck-title">🚧 남은 블록을 놓을 자리가 없어요!</p>
+        <p id="stuck-msg" class="stuck-msg"></p>
+        <div class="stuck-actions">
+          <button id="stuck-rotate" class="btn btn-skill" type="button">블록 회전 ⭐ 2개</button>
+          <button id="stuck-bomb" class="btn btn-skill" type="button">폭탄 사용 ⭐ 5개</button>
+          <button id="stuck-clear" class="btn btn-primary" type="button">보드 비우기</button>
+        </div>
+      </div>
+
+      <button id="btn-quit" class="btn btn-ghost btn-small" type="button">처음으로</button>
+    </div>
+  </div>
+
+  <!-- 영어 문제 -->
+  <div id="quiz-overlay" class="overlay hidden">
+    <div class="card quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-prompt">
+      <p id="quiz-count" class="quiz-count">문제 1 / 10</p>
+      <h2 id="quiz-prompt" class="quiz-prompt"></h2>
+      <div id="quiz-lines" class="quiz-lines" lang="en"></div>
+
+      <div id="quiz-write" class="quiz-write hidden">
+        <label for="quiz-input" class="sr-only">과거형 답</label>
+        <input id="quiz-input" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="영어로 입력">
+        <button id="quiz-submit" class="btn btn-primary" type="button">제출</button>
+      </div>
+      <div id="quiz-options" class="quiz-options hidden" role="group" aria-label="보기"></div>
+
+      <div id="quiz-feedback" class="feedback" role="status" aria-live="polite"></div>
+      <button id="quiz-continue" class="btn btn-primary btn-big hidden" type="button">계속하기</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 결과 화면 ============ -->
+<section id="screen-result" class="screen" aria-labelledby="title-result">
+  <div class="card result-card">
+    <h1 id="title-result" class="logo small">🌷 정원 가꾸기 끝!</h1>
+    <dl class="stats">
+      <div><dt>첫 시도 정답</dt><dd id="r-first">0</dd></div>
+      <div><dt>재시도 정답</dt><dd id="r-retry">0</dd></div>
+      <div><dt>정답 확인</dt><dd id="r-revealed">0</dd></div>
+      <div><dt>퍼즐 점수</dt><dd id="r-score">0</dd></div>
+      <div><dt>폭탄 사용 횟수</dt><dd id="r-bombs">0</dd></div>
+    </dl>
+    <div id="r-wrong-wrap">
+      <h2 class="sub">첫 시도에 틀린 동사</h2>
+      <ul id="r-wrong" class="wrong-list"></ul>
+    </div>
+    <p id="r-perfect" class="perfect hidden">모든 문제를 첫 시도에 맞혔어요! 🌻</p>
+    <div class="result-actions">
+      <button id="btn-review" class="btn btn-primary btn-big" type="button">오답만 다시 풀기</button>
+      <button id="btn-home" class="btn btn-ghost btn-big" type="button">처음으로</button>
+    </div>
+  </div>
+</section>
+
+<div id="toasts" class="toasts" aria-live="assertive"></div>
+
+<!-- 역할별 스크립트: 설정 → 데이터 → 문제·채점 → 퍼즐 규칙 → 진행 규칙 → 화면 -->
+<script src="js/config.js"></script>
+<script src="js/verbs.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
