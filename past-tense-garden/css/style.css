@@ -29,7 +29,8 @@
 html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--font); font-size: var(--fs); color: var(--ink); line-height: 1.45;
-  background: linear-gradient(180deg, #d9f1ff 0%, #ecf9ff 38%, #e3f5cf 70%, #cdeab0 100%);
+  background: linear-gradient(180deg, #a9c6ea 0%, #c6dbf3 30%, #e3edf9 62%, #f6f9fd 100%);
+  background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -40,24 +41,134 @@ kbd { border: 1px solid #b9c7b2; border-bottom-width: 3px; border-radius: 6px; p
 /* 키보드 포커스는 언제나 진한 파란 테두리 */
 :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 
-/* ---------- 배경 ---------- */
+/* ---------- 배경: 겨울 정원 + 크리스마스 ---------- */
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; width: 180px; height: 54px; border-radius: 40px; background: #fff; opacity: .85; filter: blur(.3px); }
-.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
-.cloud::before { width: 80px; height: 80px; left: 26px; top: -36px; }
-.cloud::after { width: 60px; height: 60px; left: 92px; top: -24px; }
-.c1 { top: 7%; left: 6%; animation: drift 40s linear infinite alternate; }
-.c2 { top: 16%; right: 8%; transform: scale(.75); animation: drift 55s linear infinite alternate-reverse; }
-.hill { position: absolute; bottom: -18vh; border-radius: 50%; }
-.h1 { left: -20vw; width: 90vw; height: 40vh; background: #bfe39c; }
-.h2 { right: -25vw; width: 100vw; height: 46vh; background: #a8d986; }
-@keyframes drift { to { translate: 12vw 0; } }
-@media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
+
+/* 달 */
+.moon { position: absolute; top: 9vh; right: 9vw; width: clamp(48px, 6vw, 90px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fffdf2, #f4ecc8 70%);
+  box-shadow: 0 0 40px 18px rgba(255, 250, 220, .55), 0 0 120px 40px rgba(255, 250, 220, .25); }
+.moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle 9% at 30% 60%, rgba(214, 200, 150, .45) 98%, transparent),
+              radial-gradient(circle 6% at 62% 34%, rgba(214, 200, 150, .4) 98%, transparent),
+              radial-gradient(circle 5% at 66% 70%, rgba(214, 200, 150, .35) 98%, transparent); }
+
+/* 눈 내리기: 같은 크기 타일을 정확히 한 칸만큼 내려 끊김 없이 반복 */
+.snow { position: absolute; left: 0; right: 0; bottom: 0; will-change: transform; }
+.s1 { top: -240px; animation: snowfall1 14s linear infinite;
+  background-image:
+    radial-gradient(circle 3px at 30px 40px, #fff 90%, transparent),
+    radial-gradient(circle 2px at 150px 110px, #fff 90%, transparent),
+    radial-gradient(circle 2.5px at 90px 200px, #fff 90%, transparent),
+    radial-gradient(circle 2px at 200px 20px, rgba(255,255,255,.9) 90%, transparent);
+  background-size: 240px 240px; }
+.s2 { top: -320px; opacity: .95; animation: snowfall2 22s linear infinite;
+  background-image:
+    radial-gradient(circle 4.5px at 60px 80px, #fff 80%, rgba(255,255,255,0)),
+    radial-gradient(circle 3.5px at 250px 230px, #fff 80%, rgba(255,255,255,0)),
+    radial-gradient(circle 4px at 170px 30px, #fff 80%, rgba(255,255,255,0));
+  background-size: 320px 320px; filter: drop-shadow(0 0 2px rgba(255,255,255,.8)); }
+.s3 { top: -160px; opacity: .7; animation: snowfall3 10s linear infinite;
+  background-image:
+    radial-gradient(circle 1.5px at 20px 20px, #fff 90%, transparent),
+    radial-gradient(circle 1.5px at 110px 70px, #fff 90%, transparent),
+    radial-gradient(circle 1.2px at 60px 130px, #fff 90%, transparent);
+  background-size: 160px 160px; }
+@keyframes snowfall1 { 0% { transform: translate(0, 0); } 50% { transform: translate(18px, 120px); } 100% { transform: translate(0, 240px); } }
+@keyframes snowfall2 { 0% { transform: translate(0, 0); } 50% { transform: translate(-26px, 160px); } 100% { transform: translate(0, 320px); } }
+@keyframes snowfall3 { 0% { transform: translate(0, 0); } 50% { transform: translate(10px, 80px); } 100% { transform: translate(0, 160px); } }
+
+/* 눈 덮인 언덕 */
+.hill { position: absolute; border-radius: 50%; }
+.h1 { left: -25vw; bottom: -24vh; width: 95vw; height: 46vh; background: linear-gradient(180deg, #ffffff 0%, #e6eef9 70%); box-shadow: inset 0 14px 30px rgba(150, 180, 220, .25); }
+.h2 { right: -30vw; bottom: -28vh; width: 105vw; height: 54vh; background: linear-gradient(180deg, #f8fbff 0%, #dde8f6 70%); box-shadow: inset 0 18px 34px rgba(140, 170, 215, .28); }
+.h3 { left: 18vw; bottom: -36vh; width: 80vw; height: 50vh; background: linear-gradient(180deg, #ffffff, #eef3fb); }
+
+/* 크리스마스트리 (층마다 눈이 쌓인 전나무 + 장식 + 별) */
+.tree { position: absolute; aspect-ratio: .64; }
+.tree::before { content: ""; position: absolute; inset: 0;
+  clip-path: polygon(50% 0, 68% 22%, 60% 22%, 82% 48%, 70% 48%, 94% 78%, 56% 78%, 56% 100%, 44% 100%, 44% 78%, 6% 78%, 30% 48%, 18% 48%, 40% 22%, 32% 22%);
+  background:
+    radial-gradient(circle 5px at 46% 30%, #e53935 92%, transparent),
+    radial-gradient(circle 5px at 60% 44%, #ffca28 92%, transparent),
+    radial-gradient(circle 5px at 34% 58%, #42a5f5 92%, transparent),
+    radial-gradient(circle 5px at 66% 66%, #e53935 92%, transparent),
+    radial-gradient(circle 5px at 48% 70%, #ffca28 92%, transparent),
+    radial-gradient(circle 4px at 24% 72%, #ab47bc 92%, transparent),
+    radial-gradient(circle 4px at 78% 74%, #42a5f5 92%, transparent),
+    linear-gradient(180deg, transparent 0 19%, #fff 19% 23%, transparent 23% 45%, #fff 45% 49%, transparent 49% 75%, #f4f8ff 75% 79%, transparent 79%),
+    linear-gradient(180deg, #2e8b57 0%, #1b6b40 40%, #14532f 78%, #7a4a26 78%); }
+.tree::after { content: "★"; position: absolute; left: 50%; top: 0; translate: -50% -62%; font-size: clamp(16px, 2.4vw, 34px); line-height: 1; color: #ffd54a;
+  text-shadow: 0 0 8px rgba(255, 213, 74, .9), 0 0 18px rgba(255, 213, 74, .6); animation: twinkle 2.4s ease-in-out infinite; }
+.t1 { left: 1.5vw; bottom: 5vh; width: clamp(70px, 9vw, 150px); }
+.t2 { left: 10vw; bottom: 3vh; width: clamp(46px, 5.6vw, 96px); }
+.t2::after { animation-delay: -1.2s; }
+.t3 { right: 2vw; bottom: 6vh; width: clamp(78px, 10vw, 165px); }
+.t3::after { animation-delay: -.6s; }
+.t4 { right: 12vw; bottom: 2.5vh; width: clamp(44px, 5vw, 88px); }
+.t4::after { animation-delay: -1.8s; }
+@keyframes twinkle { 50% { opacity: .55; transform: scale(.85); } }
+
+/* 눈사람 */
+.snowman { position: absolute; left: 19vw; bottom: 3vh; width: 76px; height: 118px; filter: drop-shadow(0 3px 2px rgba(90, 120, 170, .35));
+  background:
+    radial-gradient(circle 2.6px at 43% 26%, #2b2b2b 95%, transparent),
+    radial-gradient(circle 2.6px at 57% 26%, #2b2b2b 95%, transparent),
+    radial-gradient(ellipse 9px 3px at 59% 33%, #f57c00 90%, transparent),
+    radial-gradient(circle 2.3px at 50% 62%, #2b2b2b 95%, transparent),
+    radial-gradient(circle 2.3px at 50% 72%, #2b2b2b 95%, transparent),
+    radial-gradient(ellipse 22px 6px at 50% 45%, #d32f2f 92%, transparent),
+    radial-gradient(circle 20px at 50% 30%, #fff 96%, transparent),
+    radial-gradient(circle 30px at 50% 72%, #fff 97%, transparent); }
+.snowman::before { content: ""; position: absolute; left: 50%; top: 4px; translate: -50% 0; width: 30px; height: 18px; background: #263238; border-radius: 3px 3px 0 0; box-shadow: 0 9px 0 -3px #263238; }
+.snowman::after { content: ""; position: absolute; left: 50%; top: 13px; translate: -50% 0; width: 28px; height: 4px; background: #c62828; }
+
+/* 꼬마전구 줄 (맨 위) */
+.lights { position: absolute; top: 0; left: 0; right: 0; height: 46px;
+  background: radial-gradient(ellipse 64px 22px at 60px 0, transparent 93%, #2f4a35 94%, #2f4a35 100%, transparent 101%) repeat-x;
+  background-size: 120px 30px; }
+.lights::before, .lights::after { content: ""; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 480px 46px; }
+.lights::before { animation: blink 1.6s ease-in-out infinite;
+  background-image:
+    radial-gradient(circle 13px at 60px 30px, rgba(255, 82, 82, .45), transparent),
+    radial-gradient(ellipse 5px 7px at 60px 29px, #ff5252 95%, transparent),
+    radial-gradient(circle 13px at 300px 30px, rgba(255, 213, 74, .5), transparent),
+    radial-gradient(ellipse 5px 7px at 300px 29px, #ffd54a 95%, transparent); }
+.lights::after { animation: blink 1.6s ease-in-out -.8s infinite;
+  background-image:
+    radial-gradient(circle 13px at 180px 30px, rgba(105, 240, 174, .45), transparent),
+    radial-gradient(ellipse 5px 7px at 180px 29px, #2ecc71 95%, transparent),
+    radial-gradient(circle 13px at 420px 30px, rgba(100, 181, 246, .5), transparent),
+    radial-gradient(ellipse 5px 7px at 420px 29px, #42a5f5 95%, transparent); }
+@keyframes blink { 50% { opacity: .45; } }
+
+@media (max-width: 520px) {
+  .t2, .t4 { display: none; }
+  .snowman { left: 30vw; transform: scale(.7); transform-origin: bottom left; }
+  .t3 { right: auto; left: 74vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow, .lights::before, .lights::after, .tree::after { animation: none !important; }
+}
+
+/* 눈 쌓인 카드·보드 테두리 */
+.start-card, .result-card { position: relative; }
+.start-card::before, .result-card::before, .board-frame::before {
+  content: ""; position: absolute; left: 10px; right: 10px; top: -20px; height: 28px; z-index: 2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 34px 14px at 10% 100%, #fff 96%, transparent),
+    radial-gradient(ellipse 46px 17px at 28% 100%, #fff 96%, transparent),
+    radial-gradient(ellipse 38px 13px at 47% 100%, #fff 96%, transparent),
+    radial-gradient(ellipse 50px 18px at 67% 100%, #fff 96%, transparent),
+    radial-gradient(ellipse 36px 14px at 88% 100%, #fff 96%, transparent),
+    linear-gradient(#fff, #fff) bottom / 100% 9px no-repeat;
+  filter: drop-shadow(0 2px 1px rgba(120, 150, 200, .35)); border-radius: 0 0 8px 8px; }
 
 /* ---------- 화면 ---------- */
 .screen { position: relative; z-index: 1; display: none; min-height: 100vh; min-height: 100dvh; padding: 12px 16px 20px; }
 .screen.active { display: flex; flex-direction: column; align-items: center; }
 #screen-start.active, #screen-result.active { justify-content: center; }
+@media (min-height: 800px) and (min-width: 600px) { .screen { padding-top: 40px; } }  /* 꼬마전구 줄이 보이도록 */
 
 .card { background: var(--paper); border-radius: 26px; box-shadow: 0 10px 0 rgba(60, 100, 40, .18), 0 18px 40px rgba(40, 80, 30, .16); border: 3px solid #e6dcc0; }
 .start-card, .result-card { width: min(640px, 100%); padding: clamp(18px, 3vw, 36px); text-align: center; }
@@ -88,7 +199,7 @@ kbd { border: 1px solid #b9c7b2; border-bottom-width: 3px; border-radius: 6px; p
 /* ---------- 버튼 ---------- */
 .btn { border: 3px solid transparent; border-radius: 16px; padding: .55em 1.1em; font-weight: 800; min-height: 48px; transition: transform .08s, filter .15s; }
 .btn:active:not(:disabled) { transform: translateY(2px); }
-.btn:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+.btn:disabled { cursor: not-allowed; background: #eef1f4; color: #7d8794; border-color: #d3d9e0; box-shadow: none; }
 .btn-primary { background: var(--leaf); color: #fff; border-color: var(--leaf-dark); box-shadow: 0 4px 0 var(--leaf-dark); }
 .btn-big { font-size: 1.15em; padding: .65em 1.6em; min-width: 9em; }
 .btn-ghost { background: #fff; border-color: #c9d9bd; color: var(--ink); }
@@ -114,7 +225,7 @@ kbd { border: 1px solid #b9c7b2; border-bottom-width: 3px; border-radius: 6px; p
 .side-col { width: min(600px, 100%); display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  :root { --board: min(calc(100dvh - 150px), 52vw, 860px); }
+  :root { --board: min(calc(100dvh - 175px), 52vw, 860px); }
   .play-main { flex-direction: row; align-items: flex-start; justify-content: center; gap: clamp(16px, 2vw, 36px); }
   .side-col { width: clamp(340px, 27vw, 540px); }
   .hud, .play-main { width: min(1500px, 100%); }
@@ -181,7 +292,7 @@ body.kbd .board:focus .cell.cursor { outline: 4px solid var(--focus); outline-of
 .burst { position: absolute; width: calc(var(--board) / 8 * 3.4); height: calc(var(--board) / 8 * 3.4); left: calc((var(--c) + .5) * var(--board) / 8); top: calc((var(--r) + .5) * var(--board) / 8); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff3b0 0 20%, #ffb347 40%, rgba(232, 105, 42, .5) 60%, transparent 70%); animation: burst .6s ease-out forwards; }
 @keyframes burst { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
 
-.reward-bar { display: flex; align-items: center; gap: 8px; font-size: .78em; color: var(--ink-soft); font-weight: 700; width: var(--board); }
+.reward-bar { display: flex; align-items: center; gap: 8px; font-size: .78em; color: var(--ink-soft); font-weight: 700; width: var(--board); padding: 2px 10px; border-radius: 99px; background: rgba(255, 255, 255, .82); }
 .reward-track { flex: 1; height: 10px; border-radius: 99px; background: rgba(255,255,255,.8); border: 2px solid #c9d9bd; overflow: hidden; }
 .reward-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9be07a, #3f9b2d); transition: width .2s linear; }
 
