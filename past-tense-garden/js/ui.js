@@ -676,7 +676,15 @@
     $('btn-bomb').addEventListener('click', onBomb);
     $('btn-detonate').addEventListener('click', onDetonate);
     $('btn-cancel').addEventListener('click', onCancel);
-    $('btn-quit').addEventListener('click', () => { if (confirm('처음 화면으로 돌아갈까요? 이번 회차 기록은 사라져요.')) goHome(); });
+    // 브라우저 확인창 대신 버튼을 두 번 누르게 해요 (확인창이 막힌 환경에서도 동작)
+    let quitTimer = null;
+    $('btn-quit').addEventListener('click', () => {
+      const btn = $('btn-quit');
+      if (btn.dataset.confirm === '1') { clearTimeout(quitTimer); btn.dataset.confirm = ''; btn.textContent = '처음으로'; goHome(); return; }
+      btn.dataset.confirm = '1';
+      btn.textContent = '정말 처음으로? 한 번 더 누르세요 (기록이 사라져요)';
+      quitTimer = setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = '처음으로'; }, 4000);
+    });
 
     $('stuck-rotate').addEventListener('click', () => {
       const info = game.stuckInfo();
@@ -743,5 +751,20 @@
   setInterval(tick, 200);
 
   // 검사(자동화)용 연결 고리. 수업 진행에는 쓰이지 않아요.
-  PTG.app = { game, ui, renderAll, refresh: () => { renderAll(); afterBoardChange(); }, beginRound };
+  // 저장해 둔 상태로 화면을 다시 그려요 (페이지를 새로 고쳐도 이어서 하기 위한 연결 고리)
+  function restore(saved) {
+    if (!saved || !saved.phase || saved.phase === 'start') return false;
+    Object.assign(S, JSON.parse(JSON.stringify(saved)));
+    ui.selected = -1; exitMode(); ui.busy = false; ui.lastTick = performance.now();
+    if (S.phase === 'result') { showResult(); return true; }
+    showScreen('screen-play');
+    renderAll();
+    if (S.phase === 'quiz' && S.quiz) {
+      if (game.quizFinished()) { S.quiz.continued = false; onContinue(); }   // 채점이 끝난 문제는 다음으로
+      else { const tried = S.quiz.tried.slice(); showQuiz(); tried.forEach(i => markOption(i, 'bad')); }
+    } else afterBoardChange();
+    return true;
+  }
+
+  PTG.app = { game, ui, renderAll, refresh: () => { renderAll(); afterBoardChange(); }, beginRound, restore };
 })();

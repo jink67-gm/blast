@@ -64,12 +64,22 @@ MULTI_LINE_BONUS: 10,      // 두 줄 이상 동시에 지우면 추가 점수
 - 1번 `is / are`는 `sentences`에 있는 문장으로만 출제돼요. 문장을 더 넣을 수 있어요.
 - 동사를 더 넣으면 50문제 모드는 앞에서부터 50개를 무작위로 골라요(모두 내려면 `config.js`의 `QUESTION_COUNTS`와 `index.html`의 선택지를 함께 바꿔요).
 
-## 4. 화면 확인 팁
+## 4. 아티팩트(한 파일)로 만들기
+
+claude.ai 아티팩트처럼 파일 하나로 된 웹페이지가 필요하면 저장소 루트에서 실행해요.
+
+```bash
+node past-tense-garden/tools/build-artifact.js 출력/past-tense-garden.html
+```
+
+CSS와 JS가 모두 들어간 한 파일이 만들어져요. 원본 파일은 바뀌지 않아요.
+
+## 5. 화면 확인 팁
 
 - 주소 끝에 `?seed=123`을 붙여 열면 블록과 문제 순서가 늘 같아져요. 오류를 다른 선생님께 보여 줄 때 편해요.
 - 같은 저장소의 `index.html`(Decimal Blast · 소수 나눗셈)과 `teacher.html`은 기존 수학 게임이에요. 이 영어 게임과는 서로 영향을 주지 않아요.
 
-## 5. 검증 스킬 사용법 (`/classroom-game-check`)
+## 6. 검증 스킬 사용법 (`/classroom-game-check`)
 
 저장소 루트에 Claude Code 검증 스킬이 있어요: `.claude/skills/classroom-game-check/SKILL.md`
 
@@ -84,7 +94,7 @@ node past-tense-garden/tests/unit.test.js          # 규칙 검사 (데이터·�
 SHOTS=1 node past-tense-garden/tests/e2e.js        # 브라우저 검사 + 화면 캡처(tests/shots/)
 ```
 
-## 6. 디자인 참고
+## 7. 디자인 참고
 
 블록 배치, 줄 삭제, 콤보 연출은 일반적인 8×8 블록 퍼즐 장르의 아이디어를 참고했어요.
 게임 이름, 정원 테마, 화면 배치, 그래픽(CSS로 그린 꽃 화분 블록, 눈 내리는 겨울 정원·크리스마스트리·눈사람·꼬마전구 배경)은 이 게임을 위해 새로 만들었어요.
